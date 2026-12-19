@@ -69,6 +69,29 @@ a {
   .mobile-access { display: none; }
   main { gap: 24px; }
 }
+
+.start-callout {
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transform: translateY(-50%);
+  color: #4338ca;
+  font-size: 15px;
+  font-weight: 750;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.start-callout[hidden] { display: none; }
+.start-callout .arrow {
+  font-size: 35px;
+  font-weight: 500;
+  line-height: 1;
+}
+@media (min-width: 900px) and (max-width: 1220px) {
+  main { padding-right: 132px; }
+}
 </style>
 </head>
 <body>
@@ -95,5 +118,63 @@ a {
     <iframe src="./" title="Y-Safety mobile preview"></iframe>
   </div>
 </main>
+<div class="start-callout" hidden aria-hidden="true">
+  <span class="arrow">←</span><span>Click here</span>
+</div>
+<script>
+(() => {
+  const frame = document.querySelector('.phone iframe');
+  const phone = document.querySelector('.phone');
+  const callout = document.querySelector('.start-callout');
+  let observer;
+  let queued = false;
+  function positionCallout() {
+    queued = false;
+    const doc = frame.contentDocument;
+    const button = doc && Array.from(doc.querySelectorAll('button, [role="button"]')).find(el =>
+      (el.getAttribute('aria-label') || el.textContent || '').trim() === 'Get Started' &&
+      el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0
+    );
+    if (!button) {
+      callout.hidden = true;
+      return;
+    }
+    const b = button.getBoundingClientRect();
+    const f = frame.getBoundingClientRect();
+    const phoneBox = phone.getBoundingClientRect();
+    const y = f.top + b.top + b.height / 2;
+    const x = phoneBox.right + 10;
+    if (b.top + b.height / 2 < 0 || b.top + b.height / 2 > f.height ||
+        y < 20 || y > innerHeight - 20 || x + 116 > innerWidth) {
+      callout.hidden = true;
+      return;
+    }
+    callout.style.left = x + 'px';
+    callout.style.top = y + 'px';
+    callout.hidden = false;
+  }
+  function schedule() {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(positionCallout);
+    }
+  }
+  function connect() {
+    if (observer) observer.disconnect();
+    const doc = frame.contentDocument;
+    if (!doc || !doc.documentElement) return;
+    observer = new MutationObserver(schedule);
+    observer.observe(doc.documentElement, {childList:true, subtree:true, attributes:true, characterData:true});
+    doc.addEventListener('scroll', schedule, true);
+    frame.contentWindow.addEventListener('resize', schedule);
+    schedule();
+  }
+  frame.addEventListener('load', connect);
+  window.addEventListener('resize', schedule);
+  window.addEventListener('scroll', schedule, {passive:true});
+  new ResizeObserver(schedule).observe(phone);
+  connect();
+})();
+</script>
 </body>
 </html>
