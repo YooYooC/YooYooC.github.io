@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Y-Safety | Interactive Demo</title>
+<link rel="icon" type="image/webp" href="/ysafety-logo.webp">
 <style>
 * { box-sizing: border-box; }
 body {
@@ -22,7 +23,8 @@ main {
   padding: 16px 24px;
 }
 .info { max-width: 360px; }
-h1 { font-size: 48px; margin: 0; }
+h1 { font-size: 48px; margin: 0; display: flex; align-items: center; gap: 14px; }
+.header-logo { width: 55px; height: 55px; border-radius: 11px; flex-shrink: 0; }
 p { line-height: 1.6; }
 .phone {
   width: min(420px, 100%, 53.4375dvh);
@@ -97,7 +99,7 @@ a {
 <body>
 <main>
   <div class="info">
-    <h1>Y-Safety</h1>
+    <h1><img src="/ysafety-logo.webp" class="header-logo" alt="">Y-Safety</h1>
     <h2>Interactive Project Demo</h2>
     <p>Explore Y-Safety using the interactive phone preview
     or open the app directly on your mobile device.</p>
