@@ -111,7 +111,6 @@ a {
         <p>Scan with your phone camera to open Y-Safety. No installation required.</p>
       </div>
     </div>
-    <p style="width: 132px; text-align: center; font-size: 13px; margin: 5px 0 0; color: #44576d;">Or <a href="/app" style="display: inline; background: none; color: #208aef; padding: 0; border-radius: 0; text-decoration: underline;">click here</a></p>
     <p>This is a prototype web demonstration.
     Some native and simulated safety features are limited.
     Do not rely on it for emergency assistance or enter
@@ -138,10 +137,28 @@ a {
       (el.getAttribute('aria-label') || el.textContent || '').trim() === 'Get Started' &&
       el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0
     );
+    let hint = doc && doc.getElementById('ysafety-start-link');
     if (!button) {
+      if (hint) hint.remove();
       callout.hidden = true;
       return;
     }
+    if (!hint) {
+      hint = doc.createElement('div');
+      hint.id = 'ysafety-start-link';
+      hint.style.cssText = 'text-align:center; font-family:inherit; font-size:13px; line-height:18px; color:#78788a;';
+      hint.append('Or ');
+      const link = doc.createElement('a');
+      link.href = '#';
+      link.textContent = 'click here';
+      link.style.cssText = 'color:#4f46e5; text-decoration:underline;';
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        hint.previousElementSibling?.click();
+      });
+      hint.append(link);
+    }
+    if (button.nextElementSibling !== hint) button.insertAdjacentElement('afterend', hint);
     const b = button.getBoundingClientRect();
     const f = frame.getBoundingClientRect();
     const phoneBox = phone.getBoundingClientRect();
