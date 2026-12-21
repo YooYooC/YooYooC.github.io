@@ -86,7 +86,6 @@ a {
   pointer-events: none;
 }
 .start-callout[hidden] { display: none; }
-.start-callout .callout-lines { position: relative; }
 .start-callout a {
   display: inline;
   background: none;
@@ -96,12 +95,6 @@ a {
   font: inherit;
   text-decoration: none;
   pointer-events: auto;
-}
-.start-callout .callout-secondary {
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 0;
-  text-decoration: underline;
 }
 .start-callout .arrow {
   font-size: 35px;
@@ -137,46 +130,53 @@ a {
     <iframe src="./?v=maps-2" title="Y-Safety mobile preview" allow="geolocation; camera"></iframe>
   </div>
 </main>
-<div class="start-callout" hidden>
-  <span class="arrow" aria-hidden="true">←</span><span class="callout-lines"><a href="#" class="callout-primary">Click here</a><a href="#" class="callout-secondary">Or click here</a></span>
+<div class="start-callout" data-button="Get Started" hidden>
+  <span class="arrow" aria-hidden="true">←</span><a href="#">Click here</a>
+</div>
+<div class="start-callout" data-button="Continue as Guest" hidden>
+  <span class="arrow" aria-hidden="true">←</span><a href="#">Or click here</a>
 </div>
 <script>
 (() => {
   const frame = document.querySelector('.phone iframe');
   const phone = document.querySelector('.phone');
-  const callout = document.querySelector('.start-callout');
+  const callouts = document.querySelectorAll('.start-callout');
   let observer;
   let queued = false;
-  let startButton;
-  callout.querySelectorAll('a').forEach(link => link.addEventListener('click', event => {
-    event.preventDefault();
-    startButton?.click();
-  }));
-  function positionCallout() {
-    queued = false;
+  function findButton(label) {
     const doc = frame.contentDocument;
-    const button = doc && Array.from(doc.querySelectorAll('button, [role="button"]')).find(el =>
-      (el.getAttribute('aria-label') || el.textContent || '').trim() === 'Get Started' &&
+    return doc && Array.from(doc.querySelectorAll('button, [role="button"]')).find(el =>
+      (el.getAttribute('aria-label') || el.textContent || '').trim() === label &&
       el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0
     );
-    startButton = button;
-    if (!button) {
-      callout.hidden = true;
-      return;
-    }
-    const b = button.getBoundingClientRect();
+  }
+  callouts.forEach(callout => {
+    callout.querySelector('a').addEventListener('click', event => {
+      event.preventDefault();
+      findButton(callout.dataset.button)?.click();
+    });
+  });
+  function positionCallout() {
+    queued = false;
     const f = frame.getBoundingClientRect();
-    const phoneBox = phone.getBoundingClientRect();
-    const y = f.top + b.top + b.height / 2;
-    const x = phoneBox.right + 10;
-    if (b.top + b.height / 2 < 0 || b.top + b.height / 2 > f.height ||
-        y < 20 || y > innerHeight - 20 || x + 116 > innerWidth) {
-      callout.hidden = true;
-      return;
-    }
-    callout.style.left = x + 'px';
-    callout.style.top = y + 'px';
-    callout.hidden = false;
+    const x = phone.getBoundingClientRect().right + 10;
+    callouts.forEach(callout => {
+      const button = findButton(callout.dataset.button);
+      if (!button) {
+        callout.hidden = true;
+        return;
+      }
+      const b = button.getBoundingClientRect();
+      const y = f.top + b.top + b.height / 2;
+      if (b.top + b.height / 2 < 0 || b.top + b.height / 2 > f.height ||
+          y < 20 || y > innerHeight - 20 || x + 135 > innerWidth) {
+        callout.hidden = true;
+        return;
+      }
+      callout.style.left = x + 'px';
+      callout.style.top = y + 'px';
+      callout.hidden = false;
+    });
   }
   function schedule() {
     if (!queued) {
